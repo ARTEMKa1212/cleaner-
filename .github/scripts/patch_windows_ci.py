@@ -68,6 +68,15 @@ def _is_within_root(candidate: Path, root: Path) -> bool:
 
 replace(
     "core/cleaner.py",
+    '''            root = raw_root.resolve(strict=True)''',
+    '''            # Keep the lexical absolute spelling for comparisons. On Windows,
+            # Path.resolve() may return an extended/short-name spelling that does
+            # not match the caller's normal absolute path.
+            root = Path(os.path.abspath(str(raw_root)))''',
+)
+
+replace(
+    "core/cleaner.py",
     '''            lexical = Path(os.path.abspath(str(supplied)))
             matched = None
             for root, category, is_single_file in roots:
