@@ -48,6 +48,11 @@ cleaner.write_text(text, encoding="utf-8")
 
 tests = root / "tests/test_cleaner_safety.py"
 text = tests.read_text(encoding="utf-8")
+# The earlier patch added tests for the old policy (allowing selected NVIDIA
+# cache extensions). Replace that obsolete test class with the stricter policy.
+marker = "\\n\\nclass NvidiaShaderCacheSafetyTests(unittest.TestCase):"
+if marker in text:
+    text = text.split(marker, 1)[0]
 text += '''
 
 class NvidiaAndCrashDumpProtectionTests(unittest.TestCase):
