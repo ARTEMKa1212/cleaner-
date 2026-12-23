@@ -12,7 +12,7 @@ permissions:
 jobs:
   build-test-package:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -29,9 +29,14 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: project/pg_review/PC_Guardian/requirements.txt
 
       - name: Apply Windows path compatibility fixes
         run: python .github/scripts/patch_windows_ci.py
+
+      - name: Apply cleanup review and NVIDIA safety improvements
+        run: python .github/scripts/patch_cleanup_review.py
 
       - name: Install dependencies
         shell: pwsh
@@ -86,7 +91,7 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           & $iscc installer.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
-          if (-not (Test-Path "installer-output\PC_Guardian_Setup_0.9.43.exe")) { throw "Installer output missing" }
+          if (-not (Test-Path "installer-output\PC_Guardian_Setup_0.9.45.exe")) { throw "Installer output missing" }
 
       - name: Test installer, application launch and uninstaller
         shell: pwsh
@@ -96,7 +101,7 @@ jobs:
       - name: Upload Windows release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: PC-Guardian-Windows-v0.9.43
+          name: PC-Guardian-Windows-v0.9.45
           path: |
             project/pg_review/PC_Guardian/dist/PC Guardian/
             project/pg_review/PC_Guardian/installer-output/*.exe
