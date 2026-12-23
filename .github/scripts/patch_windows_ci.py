@@ -3,14 +3,27 @@ import ntpath
 
 root = Path("project/pg_review/PC_Guardian")
 
-# The source module needs ntpath at runtime; importing it in this patcher alone
-# does not add it to the target module's namespace.
+# Ensure required standard-library names are imported in the target module.
+import ast
 cleaner_module = root / "core/cleaner.py"
 cleaner_text = cleaner_module.read_text(encoding="utf-8")
-if "import ntpath" not in cleaner_text:
-    if "import os\n" not in cleaner_text:
-        raise SystemExit("Could not locate os import in core/cleaner.py")
-    cleaner_module.write_text(cleaner_text.replace("import os\n", "import os\nimport ntpath\n", 1), encoding="utf-8")
+tree = ast.parse(cleaner_text)
+imports = set()
+for node in ast.walk(tree):
+    if isinstance(node, ast.Import):
+        imports.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
+    elif isinstance(node, ast.ImportFrom) and node.module == "os":
+        imports.add("os")
+missing = [name for name in ("os", "ntpath") if name not in imports]
+if missing:
+    lines = cleaner_text.splitlines(keepends=True)
+    insert_at = 0
+    if tree.body and isinstance(tree.body[0], ast.Expr) and isinstance(tree.body[0].value, (ast.Str, ast.Constant)) and isinstance(getattr(tree.body[0].value, "value", None), str):
+        insert_at = tree.body[0].end_lineno
+    while insert_at < len(lines) and lines[insert_at].startswith("from __future__ import "):
+        insert_at += 1
+    lines[insert_at:insert_at] = [f"import {name}\\n" for name in missing]
+    cleaner_module.write_text("".join(lines), encoding="utf-8")
 
 def replace(path, old, new):
     target = root / path
