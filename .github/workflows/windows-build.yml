@@ -38,6 +38,9 @@ jobs:
       - name: Apply cleanup review and NVIDIA safety improvements
         run: python .github/scripts/patch_cleanup_review.py
 
+      - name: Correct NVIDIA cache identification and protect crash dumps
+        run: python .github/scripts/patch_nvidia_safety.py
+
       - name: Keep cleanup export controls compact
         run: python .github/scripts/patch_export_layout.py
 
