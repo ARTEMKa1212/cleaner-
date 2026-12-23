@@ -1,0 +1,100 @@
+name: Windows build, GUI test and release smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-package:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract PC Guardian source archive
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath "PC_Guardian_v0.9.43_engineering.zip" -DestinationPath "project" -Force
+          $source = "project/pg_review/PC_Guardian"
+          if (-not (Test-Path "$source/requirements.txt")) { throw "Source archive layout was not recognised" }
+          "PCG_SOURCE=$source" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r "${{ env.PCG_SOURCE }}/requirements.txt" pyinstaller
+
+      - name: Verify Qt installation
+        run: python -c "import PySide6, shiboken6; print('PySide6', PySide6.__version__)"
+
+      - name: Run complete automated test suite
+        working-directory: project/pg_review/PC_Guardian
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PCG_REQUIRE_QT_TESTS: '1'
+        run: python -m unittest discover -v
+
+      - name: Run GUI page and interaction tests explicitly
+        working-directory: project/pg_review/PC_Guardian
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PCG_REQUIRE_QT_TESTS: '1'
+        run: python -m unittest tests.test_gui_smoke -v
+
+      - name: Run bounded performance sampler smoke test
+        working-directory: project/pg_review/PC_Guardian
+        run: python scripts/performance_smoke.py
+
+      - name: Compile Python sources
+        working-directory: project/pg_review/PC_Guardian
+        run: python -m compileall -q .
+
+      - name: Build Windows GUI application
+        working-directory: project/pg_review/PC_Guardian
+        run: python -m PyInstaller --noconfirm --clean PC_Guardian.spec
+
+      - name: Verify packaged executable exists
+        shell: pwsh
+        working-directory: project/pg_review/PC_Guardian
+        run: |
+          $app = "dist\PC Guardian\PC Guardian.exe"
+          if (-not (Test-Path $app)) { throw "Packaged executable missing: $app" }
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build Windows installer
+        shell: pwsh
+        working-directory: project/pg_review/PC_Guardian
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
+          & $iscc installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          if (-not (Test-Path "installer-output\PC_Guardian_Setup_0.9.43.exe")) { throw "Installer output missing" }
+
+      - name: Test installer, application launch and uninstaller
+        shell: pwsh
+        working-directory: project/pg_review/PC_Guardian
+        run: ./scripts/windows_release_smoke.ps1
+
+      - name: Upload Windows release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: PC-Guardian-Windows-v0.9.43
+          path: |
+            project/pg_review/PC_Guardian/dist/PC Guardian/
+            project/pg_review/PC_Guardian/installer-output/*.exe
+          if-no-files-found: error
