@@ -38,6 +38,9 @@ jobs:
       - name: Apply cleanup review and NVIDIA safety improvements
         run: python .github/scripts/patch_cleanup_review.py
 
+      - name: Update installer smoke-test version
+        run: python .github/scripts/patch_release_metadata.py
+
       - name: Install dependencies
         shell: pwsh
         run: |
