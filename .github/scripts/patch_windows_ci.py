@@ -3,6 +3,15 @@ import ntpath
 
 root = Path("project/pg_review/PC_Guardian")
 
+# The source module needs ntpath at runtime; importing it in this patcher alone
+# does not add it to the target module's namespace.
+cleaner_module = root / "core/cleaner.py"
+cleaner_text = cleaner_module.read_text(encoding="utf-8")
+if "import ntpath" not in cleaner_text:
+    if "import os\n" not in cleaner_text:
+        raise SystemExit("Could not locate os import in core/cleaner.py")
+    cleaner_module.write_text(cleaner_text.replace("import os\n", "import os\nimport ntpath\n", 1), encoding="utf-8")
+
 def replace(path, old, new):
     target = root / path
     text = target.read_text(encoding="utf-8")
