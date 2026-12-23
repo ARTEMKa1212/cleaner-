@@ -30,6 +30,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Apply Windows path compatibility fixes
+        run: python .github/scripts/patch_windows_ci.py
+
       - name: Install dependencies
         shell: pwsh
         run: |
