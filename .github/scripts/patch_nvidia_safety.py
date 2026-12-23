@@ -23,6 +23,10 @@ new = '''    elif suffix == ".dmp":
         risk = "Protected"
         reason = "Crash dumps can contain fragments of process memory and diagnostic data. PC Guardian protects them because they may be useful for troubleshooting and can contain sensitive information."
         selectable = False
+    elif suffix == ".ldb":
+        risk = "Protected"
+        reason = "LevelDB table files are database storage, not ordinary disposable cache blobs. PC Guardian protects them from routine cleanup."
+        selectable = False
     elif suffix in {".tmp", ".temp", ".log"}:
 '''
 if old not in text:
@@ -38,7 +42,7 @@ old = '''    if any(marker in normal for marker in ("/nvidia/dxcache/", "/nvidia
 '''
 new = '''    if any(marker in normal for marker in ("/nvidia/dxcache/", "/nvidia/glcache/")):
         return True
-    if ntpath.splitext(str(path))[1].casefold() == ".dmp":
+    if ntpath.splitext(str(path))[1].casefold() in {".dmp", ".ldb"}:
         return True
 '''
 if old not in text:
@@ -78,6 +82,15 @@ class NvidiaAndCrashDumpProtectionTests(unittest.TestCase):
         from core.intelligence import classify_cleanup_file
         from core.cleaner import _cleanup_type_is_blocked
         path = r"C:\\Users\\Test\\AppData\\Local\\Temp\\app.dmp"
+        result = classify_cleanup_file(path, 1024, 720)
+        self.assertFalse(result["selectable"])
+        self.assertEqual(result["risk"], "Protected")
+        self.assertTrue(_cleanup_type_is_blocked(Path(path)))
+
+    def test_leveldb_table_files_are_protected(self):
+        from core.intelligence import classify_cleanup_file
+        from core.cleaner import _cleanup_type_is_blocked
+        path = r"C:\\Users\\Test\\AppData\\Roaming\\Steam\\htmlcache\\000123.ldb"
         result = classify_cleanup_file(path, 1024, 720)
         self.assertFalse(result["selectable"])
         self.assertEqual(result["risk"], "Protected")
