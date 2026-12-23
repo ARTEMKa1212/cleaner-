@@ -22,7 +22,7 @@ if missing:
         insert_at = tree.body[0].end_lineno
     while insert_at < len(lines) and lines[insert_at].startswith("from __future__ import "):
         insert_at += 1
-    lines[insert_at:insert_at] = [f"import {name}\\n" for name in missing]
+    lines[insert_at:insert_at] = [f"import {name}\n" for name in missing]
     cleaner_module.write_text("".join(lines), encoding="utf-8")
 
 def replace(path, old, new):
