@@ -100,7 +100,7 @@ new = '''        detections = report["defender_detections"]
                        if detections["available"] else "Defender detection history unavailable: "+detections["error"])
         signature_limit = (f"WARNING: signature inspection checked {sig.get('inspected', len(sig['items'])):,} of "
                            f"{sig.get('requested', len(sig['items'])):,} executable references (250-item safety cap). "
-                           "Some entries were not inspected.\\\\n"
+                           "Some entries were not inspected.\\n"
                            if sig.get("truncated") else "")
         self.security_info.setPlainText('''
 if old not in u:
@@ -163,10 +163,11 @@ class CleanupAuditRotationTests(unittest.TestCase):
 
 tests = root / "tests/test_defender_custom.py"
 t = tests.read_text(encoding="utf-8")
-if "test_scan_request_is_not_reported_as_completed" not in t:
+if "class DefenderCustomScanStatusTests" not in t:
     t += r'''
 
-    @patch("core.security.platform.system", return_value="Windows")
+class DefenderCustomScanStatusTests(unittest.TestCase):
+    @patch("platform.system", return_value="Windows")
     @patch("glob.glob", return_value=[r"C:\Defender\MpCmdRun.exe"])
     @patch("subprocess.run")
     def test_scan_request_is_not_reported_as_completed(self, run, _glob, _platform):
@@ -181,7 +182,7 @@ if "test_scan_request_is_not_reported_as_completed" not in t:
         self.assertFalse(result["completed"])
         self.assertIn("does not confirm", result["message"])
 
-    @patch("core.security.platform.system", return_value="Windows")
+    @patch("platform.system", return_value="Windows")
     @patch("glob.glob", return_value=[r"C:\Defender\MpCmdRun.exe"])
     @patch("subprocess.run")
     def test_scan_start_failure_is_not_reported_as_started(self, run, _glob, _platform):
@@ -198,9 +199,10 @@ if "test_scan_request_is_not_reported_as_completed" not in t:
 
 tests = root / "tests/test_security_investigation.py"
 t = tests.read_text(encoding="utf-8")
-if "test_signature_inspection_reports_250_item_cap" not in t:
+if "class SignatureInspectionCompletenessTests" not in t:
     t += r'''
 
+class SignatureInspectionCompletenessTests(unittest.TestCase):
     @patch("core.security_investigation._powershell_json", return_value={"available": True, "items": [], "error": ""})
     def test_signature_inspection_reports_250_item_cap(self, _):
         paths = [fr"C:\Apps\tool_{i}.exe" for i in range(260)]
