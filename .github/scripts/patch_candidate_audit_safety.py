@@ -147,7 +147,7 @@ def patch_export(text):
     replacement = '''        rows = getattr(self, "cleanup_all_rows", [])
         meta = getattr(self, "cleanup_meta", {}) or {}
         expected = None
-        for key in ("total_candidates", "candidate_count", "found_candidates", "cleanup_candidates", "entries_found", "total_entries", "candidates_found", "candidate_total"):
+        for key in ("reviewable_candidates", "total_candidates", "candidate_count", "found_candidates", "cleanup_candidates", "entries_found", "total_entries", "candidates_found", "candidate_total"):
             value = meta.get(key) if isinstance(meta, dict) else None
             if isinstance(value, int) and value >= 0:
                 expected = value
