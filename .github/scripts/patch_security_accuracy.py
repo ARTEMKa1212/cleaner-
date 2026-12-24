@@ -106,11 +106,11 @@ new = '''        detections = report["defender_detections"]
 if old not in u:
     raise SystemExit("Security Centre summary insertion point missing")
 u = u.replace(old, new, 1)
-old = '''            f"Signature inspection: {'available' if sig['available'] else sig['error']}\\\\n"
-            f"{threat_text}\\\\n"'''
-new = '''            f"Signature inspection: {'available' if sig['available'] else sig['error']}\\\\n"
+old = '''            f"Signature inspection: {'available' if sig['available'] else sig['error']}\\n"
+            f"{threat_text}\\n"'''
+new = '''            f"Signature inspection: {'available' if sig['available'] else sig['error']}\\n"
             f"{signature_limit}"
-            f"{threat_text}\\\\n"'''
+            f"{threat_text}\\n"'''
 if old not in u:
     raise SystemExit("Security Centre signature-limit display insertion point missing")
 u = u.replace(old, new, 1)
