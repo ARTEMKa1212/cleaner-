@@ -6,9 +6,8 @@ cleaner = root / "core/cleaner.py"
 s = cleaner.read_text(encoding="utf-8")
 
 # Browser/Electron/LevelDB lock files are stateful control files, not cache.
-old = '    name = path.name.casefold()\n    if name in _NEVER_CLEAN_NAMES:'
-new = '''    name = path.name.casefold()
-    if (name in {"lock", "current", "log", "log.old", "singletonlock",
+old = '    if name in _NEVER_CLEAN_NAMES:'
+new = '''    if (name in {"lock", "current", "log", "log.old", "singletonlock",
                  "singletoncookie", "singletonsock", "lockfile"} or
             name.endswith((".lock", ".lck", ".lockfile", "-lock"))):
         return True
