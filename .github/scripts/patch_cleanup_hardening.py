@@ -230,7 +230,7 @@ for rel in ("tests/test_cleaner_safety.py", "tests/test_cleaner_deep.py"):
     text = text.replace('side_effect=records.append', 'side_effect=lambda record: (records.append(record) or True)')
     if rel == "tests/test_cleaner_safety.py":
         text = text.replace('self.assertEqual(len(records), 1)', 'self.assertEqual(len(records), 2)')
-        text = text.replace('self.assertEqual(records[0]["outcome"], "recycled")', 'self.assertEqual(records[0]["outcome"], "pending")\\n            self.assertEqual(records[1]["outcome"], "recycled")')
+        text = text.replace('self.assertEqual(records[0]["outcome"], "recycled")', 'self.assertEqual(records[0]["outcome"], "pending")\n            self.assertEqual(records[1]["outcome"], "recycled")')
         text = text.replace('self.assertIn("scan_identity", records[0]); self.assertIn("current_identity", records[0])', 'self.assertIn("scan_identity", records[1]); self.assertIn("current_identity", records[1])')
     p.write_text(text, encoding="utf-8")
 
