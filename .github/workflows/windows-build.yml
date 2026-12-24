@@ -122,6 +122,14 @@ jobs:
         working-directory: project/pg_review/PC_Guardian
         run: ./scripts/windows_release_smoke.ps1
 
+      - name: Archive patched engineering source
+        shell: pwsh
+        run: |
+          $source = "project/pg_review/PC_Guardian"
+          $items = Get-ChildItem -LiteralPath $source -Force | Where-Object { $_.Name -notin @("dist", "build", "installer-output", "__pycache__") }
+          Compress-Archive -Path $items.FullName -DestinationPath "PC_Guardian_v0.9.48_engineering.zip" -CompressionLevel Optimal
+          if (-not (Test-Path "PC_Guardian_v0.9.48_engineering.zip")) { throw "Engineering source archive was not created" }
+
       - name: Upload Windows release artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -129,4 +137,5 @@ jobs:
           path: |
             project/pg_review/PC_Guardian/dist/PC Guardian/
             project/pg_review/PC_Guardian/installer-output/*.exe
+            PC_Guardian_v0.9.48_engineering.zip
           if-no-files-found: error
