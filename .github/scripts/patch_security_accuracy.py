@@ -120,6 +120,12 @@ new = '            self.security_info.setPlainText(result.get("message", "Defend
 if old not in u:
     raise SystemExit("Defender result fallback text not found")
 u = u.replace(old, new, 1)
+old_details = '                self.security_info.append("\\n\\nAdvanced scan response:\\n" + result["details"])'
+new_details = '                self.security_info.append("\\n\\nRecent Defender detection history (not attributed to this scan):\\n" + result["details"])'
+if old_details not in u:
+    raise SystemExit("Defender history display label not found")
+u = u.replace(old_details, new_details, 1)
+
 old = '''            if result.get("completed"):
                 QMessageBox.information(self, "Defender scan finished", result["message"])
             else:
