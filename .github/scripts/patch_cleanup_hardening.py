@@ -219,13 +219,13 @@ for rel in ("tests/test_cleaner_safety.py", "tests/test_cleaner_deep.py"):
     text = p.read_text(encoding="utf-8")
     if "def _scan_entry(path):" not in text:
         # Add helper after the import block and before the first test class.
-        match = re.search(r'\\nclass ', text)
+        match = re.search(r'\nclass ', text)
         if not match:
             raise SystemExit(f"No test class found in {rel}")
         text = text[:match.start()] + helper + text[match.start():]
-    text = re.sub(r'(cleaner\\.)?delete_selected\\(\\[str\\((\\w+)\\)\\]\\)',
+    text = re.sub(r'(cleaner\.)?delete_selected\(\[str\((\w+)\)\]\)',
                    lambda m: (m.group(1) or "") + "delete_selected([_scan_entry(" + m.group(2) + ")])", text)
-    text = re.sub(r'cleaner\\.delete_selected\\(\\[str\\((\\w+)\\),\\s*str\\((\\w+)\\)\\]\\)',
+    text = re.sub(r'cleaner\.delete_selected\(\[str\((\w+)\),\s*str\((\w+)\)\]\)',
                    lambda m: "cleaner.delete_selected([_scan_entry(" + m.group(1) + "), _scan_entry(" + m.group(2) + ")])", text)
     # Existing audit test callback must return True after storing the event.
     text = text.replace('side_effect=records.append', 'side_effect=lambda record: (records.append(record) or True)')
