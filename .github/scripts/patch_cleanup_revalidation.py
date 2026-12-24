@@ -22,7 +22,7 @@ def _append_cleanup_audit(record: dict) -> None:
     from core.app_paths import data_dir
     try:
         with (data_dir() / "cleanup_audit.jsonl").open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+            handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + chr(10))
     except OSError:
         pass
 
