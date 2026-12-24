@@ -237,17 +237,28 @@ class BrowserDatabaseAndShaderCacheProtectionTests(unittest.TestCase):
 print("Applied browser database protection, shader-cache separation, and incomplete-export guard.")
 
 
+# Regression coverage for profile files whose names do not reveal a file extension.
+tests = root / "tests/test_cleaner_safety.py"
+t = tests.read_text(encoding="utf-8")
+if "class BrowserSensitiveProfileDataTests" not in t:
+    t += r'''
+
 class BrowserSensitiveProfileDataTests(unittest.TestCase):
     def test_sensitive_browser_profile_files_are_protected(self):
         from core.intelligence import classify_cleanup_file
         cases = [
-            "Cookies", "Login Data", "Login Data For Account", "Web Data",
-            "Secure Preferences", "Visited Links", "Trust Tokens",
-            "Reporting and NEL", "Affiliation Database",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Cookies",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Login Data",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Login Data For Account",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Web Data",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Secure Preferences",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Visited Links",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Trust Tokens",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Reporting and NEL",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Affiliation Database",
         ]
-        for name in cases:
-            with self.subTest(name=name):
-                path = rf"C:\\Users\\Test\\AppData\\Roaming\\Steam\\htmlcache\\{name}"
+        for path in cases:
+            with self.subTest(path=path):
                 result = classify_cleanup_file(path, 4096, 720)
                 self.assertFalse(result["selectable"])
                 self.assertEqual(result["risk"], "Protected")
@@ -255,11 +266,18 @@ class BrowserSensitiveProfileDataTests(unittest.TestCase):
     def test_sensitive_browser_profile_files_are_blocked_at_deletion(self):
         from core.cleaner import _cleanup_type_is_blocked
         cases = [
-            "Cookies", "Login Data", "Login Data For Account", "Web Data",
-            "Secure Preferences", "Visited Links", "Trust Tokens",
-            "Reporting and NEL", "Affiliation Database",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Cookies",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Login Data",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Login Data For Account",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Web Data",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Secure Preferences",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Visited Links",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Trust Tokens",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Reporting and NEL",
+            r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Affiliation Database",
         ]
-        for name in cases:
-            with self.subTest(name=name):
-                path = Path(rf"C:\\Users\\Test\\AppData\\Roaming\\Steam\\htmlcache\\{name}")
-                self.assertTrue(_cleanup_type_is_blocked(path))
+        for path in cases:
+            with self.subTest(path=path):
+                self.assertTrue(_cleanup_type_is_blocked(Path(path)))
+'''
+    tests.write_text(t, encoding="utf-8")
