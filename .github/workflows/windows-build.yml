@@ -59,6 +59,9 @@ jobs:
       - name: Apply strict cleanup identity, write-ahead audit and lock-file protection
         run: python .github/scripts/patch_cleanup_hardening.py
 
+      - name: Improve Defender scan status, signature coverage and audit retention
+        run: python .github/scripts/patch_security_accuracy.py
+
       - name: Install dependencies
         shell: pwsh
         run: |
@@ -112,7 +115,7 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           & $iscc installer.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
-          if (-not (Test-Path "installer-output\PC_Guardian_Setup_0.9.47.exe")) { throw "Installer output missing" }
+          if (-not (Test-Path "installer-output\PC_Guardian_Setup_0.9.48.exe")) { throw "Installer output missing" }
 
       - name: Test installer, application launch and uninstaller
         shell: pwsh
@@ -122,7 +125,7 @@ jobs:
       - name: Upload Windows release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: PC-Guardian-Windows-v0.9.47
+          name: PC-Guardian-Windows-v0.9.48
           path: |
             project/pg_review/PC_Guardian/dist/PC Guardian/
             project/pg_review/PC_Guardian/installer-output/*.exe
