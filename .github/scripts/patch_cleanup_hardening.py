@@ -8,7 +8,7 @@ s = cleaner.read_text(encoding="utf-8")
 # Browser/Electron/LevelDB lock files are stateful control files, not cache.
 old = '    if name in _NEVER_CLEAN_NAMES:'
 new = '''    if (name in {"lock", "current", "log", "log.old", "singletonlock",
-                 "singletoncookie", "singletonsock", "lockfile"} or
+                 "singletoncookie", "singletonsocket", "lockfile"} or
             name.endswith((".lock", ".lck", ".lockfile", "-lock"))):
         return True
     if name in _NEVER_CLEAN_NAMES:'''
@@ -173,7 +173,7 @@ intel = root / "core/intelligence.py"
 t = intel.read_text(encoding="utf-8")
 old = 'name in {"lock", "current", "log", "log.old"} or'
 new = '''name in {"lock", "current", "log", "log.old", "singletonlock",
-                  "singletoncookie", "singletonsock", "lockfile"} or
+                  "singletoncookie", "singletonsocket", "lockfile"} or
         name.endswith((".lock", ".lck", ".lockfile", "-lock")) or'''
 if old not in t:
     raise SystemExit("Classifier database-control insertion point missing")
@@ -228,6 +228,10 @@ for rel in ("tests/test_cleaner_safety.py", "tests/test_cleaner_deep.py"):
                    lambda m: "cleaner.delete_selected([_scan_entry(" + m.group(1) + "), _scan_entry(" + m.group(2) + ")])", text)
     # Existing audit test callback must return True after storing the event.
     text = text.replace('side_effect=records.append', 'side_effect=lambda record: (records.append(record) or True)')
+    if rel == "tests/test_cleaner_safety.py":
+        text = text.replace('self.assertEqual(len(records), 1)', 'self.assertEqual(len(records), 2)')
+        text = text.replace('self.assertEqual(records[0]["outcome"], "recycled")', 'self.assertEqual(records[0]["outcome"], "pending")\\n            self.assertEqual(records[1]["outcome"], "recycled")')
+        text = text.replace('self.assertIn("scan_identity", records[0]); self.assertIn("current_identity", records[0])', 'self.assertIn("scan_identity", records[1]); self.assertIn("current_identity", records[1])')
     p.write_text(text, encoding="utf-8")
 
 tests = root / "tests/test_cleaner_safety.py"
