@@ -53,6 +53,9 @@ jobs:
       - name: Update installer smoke-test version
         run: python .github/scripts/patch_release_metadata.py
 
+      - name: Apply deletion revalidation and cleanup audit safeguards
+        run: python .github/scripts/patch_cleanup_revalidation.py
+
       - name: Install dependencies
         shell: pwsh
         run: |
@@ -106,7 +109,7 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           & $iscc installer.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
-          if (-not (Test-Path "installer-output\PC_Guardian_Setup_0.9.45.exe")) { throw "Installer output missing" }
+          if (-not (Test-Path "installer-output\PC_Guardian_Setup_0.9.46.exe")) { throw "Installer output missing" }
 
       - name: Test installer, application launch and uninstaller
         shell: pwsh
@@ -116,7 +119,7 @@ jobs:
       - name: Upload Windows release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: PC-Guardian-Windows-v0.9.45
+          name: PC-Guardian-Windows-v0.9.46
           path: |
             project/pg_review/PC_Guardian/dist/PC Guardian/
             project/pg_review/PC_Guardian/installer-output/*.exe
