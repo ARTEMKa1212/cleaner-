@@ -135,7 +135,6 @@ jobs:
         with:
           name: PC-Guardian-Windows-v0.9.48
           path: |
-            project/pg_review/PC_Guardian/dist/PC Guardian/
             project/pg_review/PC_Guardian/installer-output/*.exe
             PC_Guardian_v0.9.48_engineering.zip
           if-no-files-found: error
