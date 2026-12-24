@@ -104,9 +104,23 @@ def patch_browser_reason(text):
 '''
     if needle not in text:
         raise SystemExit("Browser classification marker missing")
-    if insertion.strip() in text:
-        return text
-    return text.replace(needle, needle + "\n" + insertion.rstrip(), 1)
+    if insertion.strip() not in text:
+        text = text.replace(needle, needle + "\\n" + insertion.rstrip(), 1)
+    # Give ordinary cache files a meaningful reason while keeping all database
+    # sidecars and active control files protected by the earlier hard gate.
+    result_line = '    return {"risk": risk, "reason": reason, "selectable": selectable}'
+    reason_block = '''    if is_recognised_browser_cache and risk == "Review":
+        reason = ("Recognised browser or embedded-app cache file. This location alone "
+                  "does not prove a file is disposable: profile databases, journals, "
+                  "WAL/SHM sidecars and lock/control files are protected separately. "
+                  "Ordinary cache content may be rebuilt by the application; verify the "
+                  "full path and close the application before cleanup.")
+'''
+    if "Recognised browser or embedded-app cache file." not in text:
+        if result_line not in text:
+            raise SystemExit("Could not locate cleanup classifier result to improve browser-cache reason")
+        text = text.replace(result_line, reason_block + result_line, 1)
+    return text
 
 edit("core/intelligence.py", patch_browser_reason, "Browser cache context")
 
@@ -119,7 +133,7 @@ def patch_export(text):
     replacement = '''        rows = getattr(self, "cleanup_all_rows", [])
         meta = getattr(self, "cleanup_meta", {}) or {}
         expected = None
-        for key in ("total_candidates", "candidate_count", "found_candidates", "cleanup_candidates", "entries_found"):
+        for key in ("total_candidates", "candidate_count", "found_candidates", "cleanup_candidates", "entries_found", "total_entries", "candidates_found", "candidate_total"):
             value = meta.get(key) if isinstance(meta, dict) else None
             if isinstance(value, int) and value >= 0:
                 expected = value
