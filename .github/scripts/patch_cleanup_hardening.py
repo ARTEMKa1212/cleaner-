@@ -310,6 +310,12 @@ for rel in ("VERSION", "installer.iss"):
     text = text.replace("0.9.46", "0.9.47")
     p.write_text(text, encoding="utf-8")
 
+smoke = root / "scripts/windows_release_smoke.ps1"
+smoke_text = smoke.read_text(encoding="utf-8")
+if "PC_Guardian_Setup_0.9.46.exe" not in smoke_text:
+    raise SystemExit("Expected v0.9.46 installer reference was not found in release smoke test")
+smoke.write_text(smoke_text.replace("PC_Guardian_Setup_0.9.46.exe", "PC_Guardian_Setup_0.9.47.exe", 1), encoding="utf-8")
+
 progress = root / "DEVELOPMENT_PROGRESS.md"
 progress.write_text(progress.read_text(encoding="utf-8") + """
 
