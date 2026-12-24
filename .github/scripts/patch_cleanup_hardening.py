@@ -202,10 +202,10 @@ if old not in u:
 u = u.replace(old, '        self.run_worker(lambda:delete_selected(selected), finished)', 1)
 # Surface audit-log warnings even when the Recycle Bin move succeeded.
 needle = '            message = f"{success_label}: {deleted}\\nFailed/skipped: {len(failed)}"'
-replacement = '''            message = f"{success_label}: {deleted}\\\\nFailed/skipped: {len(failed)}"
+replacement = '''            message = f"{success_label}: {deleted}\\nFailed/skipped: {len(failed)}"
             audit_warnings = [x for x in results if "audit" in x[2].casefold()]
             if audit_warnings:
-                message += f"\\\\n\\\\nAudit log warning: {len(audit_warnings)} item(s) need attention. Review the cleanup audit log before continuing."'''
+                message += f"\\n\\nAudit log warning: {len(audit_warnings)} item(s) need attention. Review the cleanup audit log before continuing."'''
 if needle not in u:
     raise SystemExit("UI cleanup result message insertion point missing")
 u = u.replace(needle, replacement, 1)
