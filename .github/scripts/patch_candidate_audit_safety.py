@@ -32,6 +32,13 @@ def patch_intelligence(text):
         name.startswith("manifest-") or
         name.endswith((".sqlite", ".sqlite3", ".db-wal", ".db-shm", ".db-journal"))
     )
+    browser_sensitive_names = {
+        "cookies", "login data", "login data for account", "web data",
+        "secure preferences", "visited links", "trust tokens",
+        "reporting and nel", "affiliation database",
+    }
+    if name in browser_sensitive_names:
+        return {"risk": "Protected", "reason": "Sensitive browser or embedded-application profile data (cookies, credentials, preferences, browsing history, trust tokens, or reporting state). PC Guardian never offers profile data for routine cleanup.", "selectable": False}
     if database_sidecar and (is_browser_profile or name in {"lock", "current"} or
                              name.endswith(("-journal", "-wal", "-shm", ".ldb"))):
         return {"risk": "Protected", "reason": "Browser/application database, journal, write-ahead log, shared-memory sidecar, or active database control file. These files may contain profile data or be required for database consistency; PC Guardian never offers them for routine cleanup.", "selectable": False}
@@ -74,6 +81,13 @@ def patch_cleaner(text):
         "/opera software/", "/bravesoftware/brave-browser/user data/",
         "/discord/", "/slack/", "/teams/",
     )
+    browser_sensitive_names = {
+        "cookies", "login data", "login data for account", "web data",
+        "secure preferences", "visited links", "trust tokens",
+        "reporting and nel", "affiliation database",
+    }
+    if name in browser_sensitive_names:
+        return True
     if browser_db_name and (any(marker in normal for marker in browser_profile_markers)
                             or name in {"lock", "current"}
                             or name.endswith((".ldb", "-journal", "-wal", "-shm"))):
@@ -221,3 +235,31 @@ class BrowserDatabaseAndShaderCacheProtectionTests(unittest.TestCase):
     tests.write_text(t, encoding="utf-8")
 
 print("Applied browser database protection, shader-cache separation, and incomplete-export guard.")
+
+
+class BrowserSensitiveProfileDataTests(unittest.TestCase):
+    def test_sensitive_browser_profile_files_are_protected(self):
+        from core.intelligence import classify_cleanup_file
+        cases = [
+            "Cookies", "Login Data", "Login Data For Account", "Web Data",
+            "Secure Preferences", "Visited Links", "Trust Tokens",
+            "Reporting and NEL", "Affiliation Database",
+        ]
+        for name in cases:
+            with self.subTest(name=name):
+                path = rf"C:\\Users\\Test\\AppData\\Roaming\\Steam\\htmlcache\\{name}"
+                result = classify_cleanup_file(path, 4096, 720)
+                self.assertFalse(result["selectable"])
+                self.assertEqual(result["risk"], "Protected")
+
+    def test_sensitive_browser_profile_files_are_blocked_at_deletion(self):
+        from core.cleaner import _cleanup_type_is_blocked
+        cases = [
+            "Cookies", "Login Data", "Login Data For Account", "Web Data",
+            "Secure Preferences", "Visited Links", "Trust Tokens",
+            "Reporting and NEL", "Affiliation Database",
+        ]
+        for name in cases:
+            with self.subTest(name=name):
+                path = Path(rf"C:\\Users\\Test\\AppData\\Roaming\\Steam\\htmlcache\\{name}")
+                self.assertTrue(_cleanup_type_is_blocked(path))
