@@ -41,6 +41,9 @@ jobs:
       - name: Correct NVIDIA cache identification and protect crash dumps
         run: python .github/scripts/patch_nvidia_safety.py
 
+      - name: Protect browser databases and separate GPU shader caches
+        run: python .github/scripts/patch_candidate_audit_safety.py
+
       - name: Keep cleanup export controls compact
         run: python .github/scripts/patch_export_layout.py
 
