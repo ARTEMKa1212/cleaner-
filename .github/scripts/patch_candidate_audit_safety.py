@@ -25,11 +25,12 @@ def patch_intelligence(text):
         "/discord/", "/slack/", "/teams/",
     )
     is_browser_profile = any(marker in normal_path for marker in browser_profile_markers)
+    # LevelDB/RocksDB control and table files are database state, not
+    # disposable cache. Protect them regardless of vendor-specific directory names.
     database_sidecar = (
-        name in {"lock", "current", "log"} or
-        name.endswith(("-journal", "-wal", "-shm")) or
-        name.endswith(".ldb") or
-        name.startswith("manifest-") or
+        name in {"lock", "current", "log", "log.old"} or
+        name.startswith(("manifest-", "options-")) or
+        name.endswith(("-journal", "-wal", "-shm", ".ldb", ".sst")) or
         name.endswith((".sqlite", ".sqlite3", ".db-wal", ".db-shm", ".db-journal"))
     )
     browser_sensitive_names = {
@@ -39,8 +40,7 @@ def patch_intelligence(text):
     }
     if name in browser_sensitive_names:
         return {"risk": "Protected", "reason": "Sensitive browser or embedded-application profile data (cookies, credentials, preferences, browsing history, trust tokens, or reporting state). PC Guardian never offers profile data for routine cleanup.", "selectable": False}
-    if database_sidecar and (is_browser_profile or name in {"lock", "current"} or
-                             name.endswith(("-journal", "-wal", "-shm", ".ldb"))):
+    if database_sidecar:
         return {"risk": "Protected", "reason": "Browser/application database, journal, write-ahead log, shared-memory sidecar, or active database control file. These files may contain profile data or be required for database consistency; PC Guardian never offers them for routine cleanup.", "selectable": False}
 
     # Shader caches are a separate maintenance category. Keep them out of the
@@ -70,10 +70,12 @@ def patch_cleaner(text):
     while "//" in normal:
         normal = normal.replace("//", "/")
     name = path.name.casefold()
+    # Fail closed for LevelDB/RocksDB control and table files everywhere.
     browser_db_name = (
-        name in {"lock", "current", "log"} or name.startswith("manifest-") or
-        name.endswith((".ldb", "-journal", "-wal", "-shm", ".sqlite", ".sqlite3",
-                       ".db-wal", ".db-shm", ".db-journal"))
+        name in {"lock", "current", "log", "log.old"} or
+        name.startswith(("manifest-", "options-")) or
+        name.endswith((".ldb", ".sst", "-journal", "-wal", "-shm",
+                       ".sqlite", ".sqlite3", ".db-wal", ".db-shm", ".db-journal"))
     )
     browser_profile_markers = (
         "/steam/htmlcache/", "/steam/config/html/", "/google/chrome/user data/",
@@ -88,9 +90,7 @@ def patch_cleaner(text):
     }
     if name in browser_sensitive_names:
         return True
-    if browser_db_name and (any(marker in normal for marker in browser_profile_markers)
-                            or name in {"lock", "current"}
-                            or name.endswith((".ldb", "-journal", "-wal", "-shm"))):
+    if browser_db_name:
         return True
     shader_markers = (
         "/d3dscache/", "/directx shader cache/", "/amd/dxcache/",
@@ -186,6 +186,12 @@ class BrowserDatabaseAndShaderCacheProtectionTests(unittest.TestCase):
             r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Favicons-journal",
             r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\000123.ldb",
             r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\LOCK",
+            r"C:\Users\Test\AppData\Local\EpicGamesLauncher\Saved\webcache_4430\LOG",
+            r"C:\Users\Test\AppData\Local\EpicGamesLauncher\Saved\webcache_4430\LOG.old",
+            r"C:\Users\Test\AppData\Local\EpicGamesLauncher\Saved\webcache_4430\Local Storage\leveldb\MANIFEST-000001",
+            r"C:\Users\Test\AppData\Local\EpicGamesLauncher\Saved\webcache_4430\Local Storage\leveldb\OPTIONS-000005",
+            r"C:\Users\Test\AppData\Local\EpicGamesLauncher\Saved\webcache_4430\Local Storage\leveldb\000123.ldb",
+            r"C:\Users\Test\AppData\Local\EpicGamesLauncher\Saved\webcache_4430\Local Storage\leveldb\000124.sst",
         ]
         for path in cases:
             with self.subTest(path=path):
@@ -202,6 +208,12 @@ class BrowserDatabaseAndShaderCacheProtectionTests(unittest.TestCase):
             r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\Favicons-journal",
             r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\000123.ldb",
             r"C:\Users\Test\AppData\Roaming\Steam\htmlcache\LOCK",
+            r"C:\Users\Test\AppData\Local\EpicGamesLauncher\Saved\webcache_4430\LOG",
+            r"C:\Users\Test\AppData\Local\EpicGamesLauncher\Saved\webcache_4430\LOG.old",
+            r"C:\Users\Test\AppData\Local\EpicGamesLauncher\Saved\webcache_4430\Local Storage\leveldb\MANIFEST-000001",
+            r"C:\Users\Test\AppData\Local\EpicGamesLauncher\Saved\webcache_4430\Local Storage\leveldb\OPTIONS-000005",
+            r"C:\Users\Test\AppData\Local\EpicGamesLauncher\Saved\webcache_4430\Local Storage\leveldb\000123.ldb",
+            r"C:\Users\Test\AppData\Local\EpicGamesLauncher\Saved\webcache_4430\Local Storage\leveldb\000124.sst",
         ]
         for path in cases:
             with self.subTest(path=path):
