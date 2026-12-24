@@ -105,7 +105,7 @@ def patch_browser_reason(text):
     if needle not in text:
         raise SystemExit("Browser classification marker missing")
     if insertion.strip() not in text:
-        text = text.replace(needle, needle + "\\n" + insertion.rstrip(), 1)
+        text = text.replace(needle, needle + "\n" + insertion.rstrip(), 1)
     # Give ordinary cache files a meaningful reason while keeping all database
     # sidecars and active control files protected by the earlier hard gate.
     result_line = '    return {"risk": risk, "reason": reason, "selectable": selectable}'
