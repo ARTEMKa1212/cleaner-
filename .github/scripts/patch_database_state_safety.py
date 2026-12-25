@@ -15,12 +15,7 @@ if marker not in s:
     raise SystemExit("Classifier sensitive-browser-name gate not found")
 if "database_state_directory = any(marker in normal_path" not in s:
     s = s.replace(marker, insert + marker, 1)
-    old = '''    if name in browser_sensitive_names:
-        return {"risk": "Protected", "reason": "Sensitive browser or embedded-application profile data (cookies, credentials, preferences, browsing history, trust tokens, or reporting state). PC Guardian never offers profile data for routine cleanup.", "selectable": False}
-'''
-    if old not in s:
-        raise SystemExit("Classifier sensitive-name return block not found")
-    s = s.replace(old, "", 1)
+    # Retain the original exact-name rule as a redundant fail-safe.
 intel.write_text(s, encoding="utf-8")
 
 cleaner = root / "core/cleaner.py"
