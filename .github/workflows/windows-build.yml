@@ -65,6 +65,12 @@ jobs:
       - name: Protect complete browser database and session-state directories
         run: python .github/scripts/patch_database_state_safety.py
 
+      - name: Apply declarative application cleaner catalogue
+        run: python .github/scripts/patch_universal_cleaner_catalog.py
+
+      - name: Refine application cache boundaries and update release metadata
+        run: python .github/scripts/patch_universal_cleaner_catalog_followup.py
+
       - name: Install dependencies
         shell: pwsh
         run: |
@@ -118,7 +124,7 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           & $iscc installer.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
-          if (-not (Test-Path "installer-output\PC_Guardian_Setup_0.9.50.exe")) { throw "Installer output missing" }
+          if (-not (Test-Path "installer-output\PC_Guardian_Setup_0.9.51.exe")) { throw "Installer output missing" }
 
       - name: Test installer, application launch and uninstaller
         shell: pwsh
@@ -130,14 +136,14 @@ jobs:
         run: |
           $source = "project/pg_review/PC_Guardian"
           $items = Get-ChildItem -LiteralPath $source -Force | Where-Object { $_.Name -notin @("dist", "build", "installer-output", "__pycache__") }
-          Compress-Archive -Path $items.FullName -DestinationPath "PC_Guardian_v0.9.50_engineering.zip" -CompressionLevel Optimal
-          if (-not (Test-Path "PC_Guardian_v0.9.50_engineering.zip")) { throw "Engineering source archive was not created" }
+          Compress-Archive -Path $items.FullName -DestinationPath "PC_Guardian_v0.9.51_engineering.zip" -CompressionLevel Optimal
+          if (-not (Test-Path "PC_Guardian_v0.9.51_engineering.zip")) { throw "Engineering source archive was not created" }
 
       - name: Upload Windows release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: PC-Guardian-Windows-v0.9.50
+          name: PC-Guardian-Windows-v0.9.51
           path: |
             project/pg_review/PC_Guardian/installer-output/*.exe
-            PC_Guardian_v0.9.50_engineering.zip
+            PC_Guardian_v0.9.51_engineering.zip
           if-no-files-found: error
