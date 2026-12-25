@@ -1,5 +1,7 @@
 from pathlib import Path
+import os
 
+os.chdir(os.environ.get("PCG_SOURCE", "."))
 app = Path('core/app_cleanup.py')
 s = app.read_text(encoding='utf-8')
 # The broad Steam/Epic webcache roots contain profile databases and session state.
