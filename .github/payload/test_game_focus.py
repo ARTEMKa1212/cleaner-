@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from core.game_focus import classify_running_process, MAX_PROCESSES
 
