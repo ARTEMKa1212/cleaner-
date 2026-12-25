@@ -28,17 +28,14 @@ replace_once(ui,
     'advanced_pages=[("hardware","Hardware health"),("performance","Performance"),("maintenance","Updates & recovery"),("processes","Processes"),("startup","Startup"),("software","Installed software"),("security","Security"),("storage","Storage analysis"),("diagnostics","Windows diagnostics"),("services","Windows services"),("tasks","Scheduled tasks"),("history","Scan history")]',
     'advanced_pages=[("hardware","Hardware health"),("performance","Performance"),("gamefocus","Gaming focus"),("maintenance","Updates & recovery"),("processes","Processes"),("startup","Startup"),("software","Installed software"),("security","Security"),("storage","Storage analysis"),("diagnostics","Windows diagnostics"),("services","Windows services"),("tasks","Scheduled tasks"),("history","Scan history")]')
 replace_once(ui,
-    '("performance","Performance diagnostics","Short, read-only snapshot of resource pressure and likely bottlenecks. No automatic tuning."),("maintenance","Updates & recovery"',
-    '("performance","Performance diagnostics","Short, read-only snapshot of resource pressure and likely bottlenecks. No automatic tuning."),("gamefocus","Gaming focus","Measure game and background process activity while a game is running. Diagnostic-only: no processes are killed or settings changed."),("maintenance","Updates & recovery"')
-replace_once(ui,
-    '            elif key=="maintenance":\n',
-    '''            elif key=="gamefocus":
-                self.gamefocus_info=QTextEdit(); self.gamefocus_info.setReadOnly(True); self.gamefocus_info.setMaximumHeight(220); v.addWidget(self.gamefocus_info)
-                gamebar=QHBoxLayout()
-                analyse=QPushButton("Analyse while a game is running"); analyse.setObjectName("primary"); analyse.clicked.connect(self.load_game_focus); gamebar.addWidget(analyse)
-                v.addLayout(gamebar)
-                table.setColumnCount(7); table.setHorizontalHeaderLabels(["PID","Process","CPU %","Memory","Classification","Action","Executable"])
-            elif key=="maintenance":
+    '        self.performance_table=QTableWidget(0,5); self.performance_table.setHorizontalHeaderLabels(["PID","Process","Memory","CPU %","Status"]); self.performance_table.setAlternatingRowColors(True); self.performance_table.setEditTriggers(QAbstractItemView.NoEditTriggers); self.performance_table.horizontalHeader().setSectionResizeMode(QHeaderView.Interactive); self.performance_table.horizontalHeader().setStretchLastSection(True); self.performance_table.setWordWrap(False); self.performance_table.verticalHeader().setVisible(False); self.performance_table.setShowGrid(False); pv.addWidget(self.performance_table,1)\\n',
+    '''        self.performance_table=QTableWidget(0,5); self.performance_table.setHorizontalHeaderLabels(["PID","Process","Memory","CPU %","Status"]); self.performance_table.setAlternatingRowColors(True); self.performance_table.setEditTriggers(QAbstractItemView.NoEditTriggers); self.performance_table.horizontalHeader().setSectionResizeMode(QHeaderView.Interactive); self.performance_table.horizontalHeader().setStretchLastSection(True); self.performance_table.setWordWrap(False); self.performance_table.verticalHeader().setVisible(False); self.performance_table.setShowGrid(False); pv.addWidget(self.performance_table,1)
+        gv=self.page("gamefocus","Gaming focus","Measure game and background process activity while a game is running. Diagnostic-only: no processes are killed or settings changed.")
+        self.gamefocus_info=QTextEdit(); self.gamefocus_info.setReadOnly(True); self.gamefocus_info.setMaximumHeight(220); gv.addWidget(self.gamefocus_info)
+        gamebar=QHBoxLayout()
+        analyse=QPushButton("Analyse while a game is running"); analyse.setObjectName("primary"); analyse.clicked.connect(self.load_game_focus); gamebar.addWidget(analyse)
+        gv.addLayout(gamebar)
+        self.gamefocus_table=QTableWidget(0,7); self.gamefocus_table.setHorizontalHeaderLabels(["PID","Process","CPU %","Memory","Classification","Action","Executable"]); self.gamefocus_table.setAlternatingRowColors(True); self.gamefocus_table.setEditTriggers(QAbstractItemView.NoEditTriggers); self.gamefocus_table.horizontalHeader().setSectionResizeMode(QHeaderView.Interactive); self.gamefocus_table.horizontalHeader().setStretchLastSection(True); self.gamefocus_table.setWordWrap(False); self.gamefocus_table.verticalHeader().setVisible(False); self.gamefocus_table.setShowGrid(False); gv.addWidget(self.gamefocus_table,1)
 ''')
 replace_once(ui,
     '        elif key=="performance": self.load_performance()\n',
