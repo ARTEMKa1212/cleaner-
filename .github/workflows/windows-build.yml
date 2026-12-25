@@ -86,6 +86,9 @@ jobs:
       - name: Add strict automatic cleanup, Downloads triage and Defender improvements v0.11.0
         run: python .github/scripts/patch_competitor_features_v110.py
 
+      - name: Apply audit-driven cache classification safeguards v0.11.1
+        run: python .github/scripts/patch_audit_cache_explanations_v111.py
+
       - name: Install dependencies
         shell: pwsh
         run: |
