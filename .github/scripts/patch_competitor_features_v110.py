@@ -292,7 +292,7 @@ replace_once(ui,
     '''                bar=QHBoxLayout(); self.clean_summary=QLabel("Run a cleanup scan to discover candidates."); bar.addWidget(self.clean_summary,1); delete=QPushButton("Clean selected files"); delete.setObjectName("primary"); delete.clicked.connect(self.clean_selected); bar.addWidget(delete); v.addLayout(bar)
 ''',
     '''                bar=QHBoxLayout(); self.clean_summary=QLabel("Run a cleanup scan to discover candidates."); bar.addWidget(self.clean_summary,1)
-                self.clean_verified_btn=QPushButton("Clean verified junk"); self.clean_verified_btn.setToolTip("Automatically clean only old temporary files and Windows thumbnail caches that pass strict safety checks. Other files are not included."); self.clean_verified_btn.clicked.connect(self.clean_verified_candidates); self.clean_verified_btn.setEnabled(False); bar.addWidget(self.clean_verified_btn)
+                self.clean_verified_btn=QPushButton("Clean verified temp files"); self.clean_verified_btn.setToolTip("Automatically clean only old temporary files and Windows thumbnail caches that pass strict safety checks. Other files are not included."); self.clean_verified_btn.clicked.connect(self.clean_verified_candidates); self.clean_verified_btn.setEnabled(False); bar.addWidget(self.clean_verified_btn)
                 delete=QPushButton("Clean selected files"); delete.setObjectName("primary"); delete.clicked.connect(self.clean_selected); bar.addWidget(delete); v.addLayout(bar)
 ''')
 replace_once(ui,
@@ -316,7 +316,7 @@ replace_once(ui,
         summary += f" · {self.cleanup_meta.get('auto_clean_candidates', 0):,} strict auto-clean candidates ({fmt_bytes(self.cleanup_meta.get('auto_clean_bytes', 0))})"
         summary += " · files older than 24 hours · hover assessment for explanation"
         if hasattr(self, "clean_verified_btn"):
-            self.clean_verified_btn.setText(f"Clean verified junk ({self.cleanup_meta.get('auto_clean_candidates', 0):,})")
+            self.clean_verified_btn.setText(f"Clean verified temp files ({self.cleanup_meta.get('auto_clean_candidates', 0):,})")
             self.clean_verified_btn.setEnabled(bool(self.cleanup_meta.get("auto_clean_candidates", 0)))
 ''')
 replace_once(ui,
