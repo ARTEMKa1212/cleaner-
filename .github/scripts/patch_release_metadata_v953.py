@@ -33,7 +33,7 @@ if not output_lines:
 if version_macros and not any(value == "0.9.53" for value in version_macros):
     raise SystemExit(f"Installer version macro is not v0.9.53: {version_macros!r}")
 if not any("PC_Guardian_Setup_" in line and
-           re.search(r"\\{#\\w+\\}", line)
+           re.search(r"\{#\w+\}", line)
            for line in output_lines):
     raise SystemExit(f"Installer output filename is not versioned correctly: {output_lines!r}")
 if "PC_Guardian_Setup_0.9.53.exe" not in smoke:
