@@ -16,7 +16,7 @@ for path, old in targets.items():
     path.write_text(content.replace(old, "0.9.53"), encoding="utf-8")
 
 # Fail early, before expensive packaging, if the three release identifiers drift.
-version = (root / "VERSION").read_text(encoding="utf-8").strip()
+version = (root / "VERSION").read_text(encoding="utf-8").strip().replace("\\n", "")
 installer = (root / "installer.iss").read_text(encoding="utf-8")
 smoke = (root / "scripts/windows_release_smoke.ps1").read_text(encoding="utf-8")
 if version != "0.9.53":
