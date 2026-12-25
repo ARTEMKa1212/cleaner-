@@ -62,7 +62,7 @@ jobs:
       - name: Improve Defender scan status, signature coverage and audit retention
         run: python .github/scripts/patch_security_accuracy.py
 
-      - name: Protect complete browser database-state directories
+      - name: Protect complete browser database and session-state directories
         run: python .github/scripts/patch_database_state_safety.py
 
       - name: Install dependencies
@@ -118,7 +118,7 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           & $iscc installer.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
-          if (-not (Test-Path "installer-output\PC_Guardian_Setup_0.9.49.exe")) { throw "Installer output missing" }
+          if (-not (Test-Path "installer-output\PC_Guardian_Setup_0.9.50.exe")) { throw "Installer output missing" }
 
       - name: Test installer, application launch and uninstaller
         shell: pwsh
@@ -130,14 +130,14 @@ jobs:
         run: |
           $source = "project/pg_review/PC_Guardian"
           $items = Get-ChildItem -LiteralPath $source -Force | Where-Object { $_.Name -notin @("dist", "build", "installer-output", "__pycache__") }
-          Compress-Archive -Path $items.FullName -DestinationPath "PC_Guardian_v0.9.49_engineering.zip" -CompressionLevel Optimal
-          if (-not (Test-Path "PC_Guardian_v0.9.49_engineering.zip")) { throw "Engineering source archive was not created" }
+          Compress-Archive -Path $items.FullName -DestinationPath "PC_Guardian_v0.9.50_engineering.zip" -CompressionLevel Optimal
+          if (-not (Test-Path "PC_Guardian_v0.9.50_engineering.zip")) { throw "Engineering source archive was not created" }
 
       - name: Upload Windows release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: PC-Guardian-Windows-v0.9.49
+          name: PC-Guardian-Windows-v0.9.50
           path: |
             project/pg_review/PC_Guardian/installer-output/*.exe
-            PC_Guardian_v0.9.49_engineering.zip
+            PC_Guardian_v0.9.50_engineering.zip
           if-no-files-found: error
