@@ -77,6 +77,9 @@ jobs:
       - name: Fix audit-discovered application process guards and protect Telegram binlog
         run: python .github/scripts/patch_audit_driven_process_guards.py
 
+      - name: Synchronise v0.9.53 installer and release metadata
+        run: python .github/scripts/patch_release_metadata_v953.py
+
       - name: Install dependencies
         shell: pwsh
         run: |
