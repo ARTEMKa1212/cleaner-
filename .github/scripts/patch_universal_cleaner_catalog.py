@@ -258,7 +258,7 @@ new = '''    elif suffix in {".tmp", ".temp"} and ("temporary" in str(category o
         selectable = True
     elif (any(part in {"cache", "code cache", "gpucache", "dawncache", "httpcache",
                        "cache2", "cacheddata", "inetcache"} for part in normal_path.split("/")) and
-          (not suffix or suffix in {".tmp", ".temp", ".log", ".bin", ".dat", ".cache"} or
+          (not suffix or suffix in {".tmp", ".temp", ".bin", ".dat", ".cache"} or
            name.startswith(("data_", "f_")))):
         risk = "Review"
         reason = "Recognised cache payload in an explicitly allowlisted cache directory. Database, profile, session, executable and control files are protected separately; review before selecting."
