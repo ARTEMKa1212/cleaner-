@@ -36,12 +36,7 @@ if marker not in s:
     raise SystemExit("Deletion-time sensitive-browser-name gate not found")
 if "database_state_directory = any(marker in normal" not in s:
     s = s.replace(marker, insert, 1)
-    old = '''    if name in browser_sensitive_names:
-        return True
-'''
-    if old not in s:
-        raise SystemExit("Deletion-time sensitive-name return block not found")
-    s = s.replace(old, "", 1)
+    # Keep the existing exact-name protection as a redundant fail-safe.
 cleaner.write_text(s, encoding="utf-8")
 
 tests = root / "tests/test_cleaner_safety.py"
