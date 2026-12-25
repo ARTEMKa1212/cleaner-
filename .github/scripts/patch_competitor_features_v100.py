@@ -39,6 +39,10 @@ replace_once(ui, maintenance_marker, game_page + maintenance_marker)
 replace_once(ui,
     '        elif key=="performance": self.load_performance()\n',
     '        elif key=="performance": self.load_performance()\n        elif key=="gamefocus": self.load_game_focus()\n')
+tests_ui = source / "tests/test_gui_smoke.py"
+replace_once(tests_ui,
+    '"dashboard", "hardware", "performance", "maintenance", "processes",',
+    '"dashboard", "hardware", "performance", "gamefocus", "maintenance", "processes",')
 replace_once(ui,
     '    def load_hardware(self):\n',
     '''    def load_game_focus(self):
