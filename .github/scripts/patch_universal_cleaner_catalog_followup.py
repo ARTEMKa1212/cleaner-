@@ -145,6 +145,12 @@ class UnknownFileDeletionGateTests(unittest.TestCase):
 """
 safety_tests.write_text(st, encoding="utf-8")
 
+deep_test = Path("tests/test_cleaner_deep.py")
+dt = deep_test.read_text(encoding="utf-8")
+dt = dt.replace("self.assertIn(str(local/'Discord'/'Cache'), paths)",
+                "self.assertIn(str((local/'Discord'/'Cache').resolve()), paths)")
+deep_test.write_text(dt, encoding="utf-8")
+
 app.write_text(s, encoding='utf-8')
 
 # Update existing app-root tests to enforce narrow rules.
