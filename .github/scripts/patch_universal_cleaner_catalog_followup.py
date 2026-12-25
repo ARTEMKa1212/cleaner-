@@ -116,6 +116,33 @@ dt = dt.replace(
                  patch('core.software.list_installed_software', return_value=[{'name':'Discord'}]):")
 deep.write_text(dt, encoding="utf-8")
 
+# Deletion independently rejects unknown files even with a valid scan identity.
+safety_tests = Path("tests/test_cleaner_safety.py")
+st = safety_tests.read_text(encoding="utf-8")
+if "test_unknown_file_type_is_rejected_at_deletion_time" not in st:
+    st += """
+
+class UnknownFileDeletionGateTests(unittest.TestCase):
+    def test_unknown_file_type_is_rejected_at_deletion_time(self):
+        from core.cleaner import _file_identity, delete_selected
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "Cache"
+            root.mkdir()
+            target = root / "mystery.payload"
+            target.write_bytes(b"not a known cache payload")
+            old = time.time() - 48 * 3600
+            os.utime(target, (old, old))
+            entry = {"path": str(target), "identity": _file_identity(target.stat(follow_symlinks=False))}
+            with patch("core.cleaner._candidate_roots", return_value=[(root, "Example cache")]), \
+                 patch("core.cleaner._append_cleanup_audit", return_value=True), \
+                 patch("core.cleaner._move_to_recycle_bin") as move:
+                result = delete_selected([entry], min_age_hours=24)
+            self.assertFalse(result[0][1])
+            self.assertIn("not recognised", result[0][2])
+            move.assert_not_called()
+"""
+safety_tests.write_text(st, encoding="utf-8")
+
 app.write_text(s, encoding='utf-8')
 
 # Update existing app-root tests to enforce narrow rules.
