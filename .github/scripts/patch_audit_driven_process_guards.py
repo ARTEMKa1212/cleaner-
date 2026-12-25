@@ -33,6 +33,23 @@ if '"binlog"' not in s:
     s = s.replace(needle, replacement, 1)
 intel.write_text(s, encoding="utf-8")
 
+# The legacy single-file thumbnail test must model Explorer being closed;
+# the real Windows runner has explorer.exe running in its interactive session.
+deep = Path("tests/test_cleaner_deep.py")
+ds = deep.read_text(encoding="utf-8")
+old = '''            with patch.object(cleaner,'_candidate_roots',return_value=[(thumb,'Windows thumbnail cache')]), \\
+                 patch.object(cleaner,'_move_to_recycle_bin',side_effect=lambda path: path.unlink()):
+'''
+new = '''            with patch.object(cleaner,'_candidate_roots',return_value=[(thumb,'Windows thumbnail cache')]), \\
+                 patch("core.app_cleanup.get_running_process_names", return_value=set()), \\
+                 patch.object(cleaner,'_move_to_recycle_bin',side_effect=lambda path: path.unlink()):
+'''
+if old in ds:
+    ds = ds.replace(old, new, 1)
+elif 'return_value=set()' not in ds:
+    raise SystemExit("Thumbnail test fixture insertion point missing")
+deep.write_text(ds, encoding="utf-8")
+
 # Regression tests derived from the v0.9.52 audit.
 tests = Path("tests/test_app_cleanup.py")
 s = tests.read_text(encoding="utf-8")
