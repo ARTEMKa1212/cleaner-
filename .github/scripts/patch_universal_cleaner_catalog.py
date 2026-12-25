@@ -1,6 +1,8 @@
 from pathlib import Path
+import os
 import re
 
+os.chdir(os.environ.get("PCG_SOURCE", "."))
 ROOT = Path('core')
 app_cleanup = ROOT / 'app_cleanup.py'
 app_cleanup.write_text(r'''"""Declarative, application-aware cleanup catalogue.
