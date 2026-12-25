@@ -55,9 +55,9 @@ def is_application_running(category, running_process_names=None):
         return False
     if running_process_names is None:
         return True
-    custom = _CUSTOM_PROCESS_NAMES_BY_LABEL.get(label)
-    expected = custom or _PROCESS_NAMES_BY_LABEL.get(label)
-    if expected is None:
+    expected = set(_PROCESS_NAMES_BY_LABEL.get(label, set()))
+    expected.update(_CUSTOM_PROCESS_NAMES_BY_LABEL.get(label, set()))
+    if not expected:
         app_name = label[:-5].strip()
         expected = {_normalise_name(app_name)} if app_name else set()
     return bool(expected.intersection(running_process_names))
