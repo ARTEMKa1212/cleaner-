@@ -76,7 +76,9 @@ replace_once(
 shutil.copy2(repo / ".github/payload/test_audit_cache_explanations_v0111.py",
              source / "tests/test_audit_cache_explanations.py")
 
-# Keep product, installer and release metadata in sync.
+# Keep product, installer, release metadata and Windows smoke-test paths in sync.
+smoke = source / "scripts/windows_release_smoke.ps1"
+replace_once(smoke, "PC_Guardian_Setup_0.11.0.exe", "PC_Guardian_Setup_0.11.1.exe")
 replace_once(source / "VERSION", "0.11.0\n", "0.11.1\n")
 replace_once(source / "installer.iss", '#define AppVersion "0.11.0"',
              '#define AppVersion "0.11.1"')
